@@ -5,7 +5,7 @@ Prototipo web en español de un juego de memoria para tabletas. Ejecutá `npm st
 - En el menú inicial podés elegir **Español** o **English**. Cada carta dice una frase al darla vuelta para ayudarte a recordarla.
 - Hay tres niveles de Tierra y tres de Espacio. Cada nivel tiene 20 cartas: nueve parejas y dos poderes. Después del nivel 3 también se desbloquea el **Súper Memotest**: 18 parejas y cuatro poderes (40 cartas). El navegador guarda los niveles desbloqueados.
 - Si las cartas no coinciden, perdés **1/2**, **1/3** o **2/3** vidas (un monstruo/dos monstruos), según la dificultad del nivel. Esa curva se repite en el espacio; el Súper usa la dificultad más alta. Dos objetos no hacen daño.
-- Tierra: la poción repone las 10 vidas apenas se encuentra. La vidente desaparece y deja una carta visible hasta que se encuentra su pareja. Si la elegís segunda, anula la primera carta sin daño.
+- Tierra: la poción repone las 10 vidas apenas se juega. La vidente queda boca arriba como usada y te deja elegir una carta boca abajo para que quede visible toda la partida, sin activarla al revelarla. Si jugás la vidente en segundo lugar, vuelve a tapar la primera carta sin hacer daño.
 - Espacio: el escudo bloquea un ataque completo y el satélite muestra temporalmente los monstruos ocultos. No hay poción ni vidente.
 - Súper Memotest: poción, escudo, vidente y Abracadabra. Abracadabra hace desaparecer un monstruo al azar junto con su carta pareja, y cuenta como pareja resuelta.
 

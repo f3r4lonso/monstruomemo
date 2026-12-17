@@ -67,6 +67,7 @@ export class MemoGame {
   lastHitCount = 0;
   shieldReady = false;
   blockedHit = false;
+  choosingSeerCard = false;
   tone: 'neutral' | 'good' | 'hit' = 'neutral';
 
   readonly targetPairs: number;
@@ -89,15 +90,22 @@ export class MemoGame {
   }
 
   canFlip(index: number): boolean {
-    return !!this.deck[index] && !this.locked && !this.won && !this.lost && !this.removed.has(index) && !this.open.includes(index);
+    return !!this.deck[index] && !this.locked && !this.won && !this.lost && !this.removed.has(index)
+      && !this.open.includes(index) && (!this.choosingSeerCard || !this.isVisible(index));
   }
 
-  flip(index: number): 'turn' | 'peek' | undefined {
+  flip(index: number): 'turn' | 'peek' | 'pin' | undefined {
     if (!this.canFlip(index)) return;
     const card = this.deck[index];
     this.lastCard = card;
     this.lastHitCount = 0;
     this.blockedHit = false;
+    if (this.choosingSeerCard) {
+      this.choosingSeerCard = false;
+      this.pinned.add(index);
+      this.message = this.text.peek(index + 1, card.name);
+      return 'pin';
+    }
     if (card.kind !== 'monster' && card.kind !== 'item') {
       this.removed.add(index);
       this.tone = 'good';
@@ -126,29 +134,22 @@ export class MemoGame {
         this.message = this.text.spell(monster.name);
         return;
       }
-      const scan = card.kind === 'satellite';
-      const cancelled = scan ? undefined : this.open[0];
-      if (!scan) this.open = [];
-      const hidden = this.deck.map((candidate, i) => ({ candidate, i }))
-        .filter(({ candidate, i }) => !this.isVisible(i) && (scan
-          ? candidate.kind === 'monster'
-          : i !== cancelled && (candidate.kind === 'monster' || candidate.kind === 'item')))
-        .map(({ i }) => i);
-      if (!hidden.length) {
-        this.message = scan ? this.text.noScan : this.text.noPeek;
+      if (card.kind === 'seer') {
+        this.open = [];
+        this.choosingSeerCard = this.deck.some((_, i) => !this.isVisible(i));
+        this.message = this.choosingSeerCard ? this.text.seerChoose : this.text.noPeek;
         return;
       }
-      if (scan) {
-        this.peeked = hidden;
-        this.message = this.text.scan(hidden.length);
-        this.locked = true;
-        return 'peek';
-      } else {
-        const peek = hidden[Math.floor(this.random() * hidden.length)];
-        this.pinned.add(peek);
-        this.message = this.text.peek(peek + 1, this.deck[peek].name);
+      const hidden = this.deck.flatMap((candidate, i) =>
+        candidate.kind === 'monster' && !this.isVisible(i) ? [i] : []);
+      if (!hidden.length) {
+        this.message = this.text.noScan;
+        return;
       }
-      return;
+      this.peeked = hidden;
+      this.message = this.text.scan(hidden.length);
+      this.locked = true;
+      return 'peek';
     }
 
     this.open = [...this.open, index];
@@ -187,7 +188,6 @@ export class MemoGame {
   private clearPair(indices: readonly number[]): void {
     indices.forEach(i => {
       this.removed.add(i);
-      this.pinned.delete(i);
     });
     this.open = this.open.filter(i => !indices.includes(i));
     this.pairs++;

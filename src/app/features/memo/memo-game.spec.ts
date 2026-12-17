@@ -54,24 +54,29 @@ describe('Monstruomemo', () => {
     expect(game.pairs).toBe(1);
   });
 
-  it('uses the seer to cancel the pending card and keeps one other card visible until matched', () => {
+  it('uses the seer to cancel the pending card and lets the player choose a permanent clue', () => {
     game.flip(0);
     game.flip(19);
-    expect([...game.pinned]).toEqual([1]);
-    expect(game.isVisible(1)).toBeTrue();
+    expect(game.choosingSeerCard).toBeTrue();
+    expect(game.pinned.size).toBe(0);
     expect(game.isVisible(0)).toBeFalse();
     expect(game.lives).toBe(MAX_LIVES);
     expect(game.pairs).toBe(0);
-    expect(game.canFlip(1)).toBeTrue();
     expect(game.open).toEqual([]);
     expect(game.canFlip(19)).toBeFalse();
-    game.flip(1);
+    expect(game.flip(5)).toBe('pin');
+    expect(game.choosingSeerCard).toBeFalse();
+    expect([...game.pinned]).toEqual([5]);
+    expect(game.attempts).toBe(0);
+    expect(game.open).toEqual([]);
+    game.flip(5);
     game.flip(2);
     game.finishReveal();
-    expect(game.isVisible(1)).toBeTrue();
-    game.flip(1);
-    game.flip(0);
+    expect(game.isVisible(5)).toBeTrue();
+    game.flip(5);
+    game.flip(4);
     expect(game.pairs).toBe(1);
+    expect(game.isVisible(5)).toBeTrue();
   });
 
   it('does not undo a potion played before the seer', () => {
@@ -79,7 +84,18 @@ describe('Monstruomemo', () => {
     game.flip(18);
     game.flip(19);
     expect(game.lives).toBe(MAX_LIVES);
-    expect(game.pinned.size).toBe(1);
+    expect(game.removed.has(18)).toBeTrue();
+    expect(game.canFlip(18)).toBeFalse();
+  });
+
+  it('can reveal a hidden potion without using it until picked in a regular turn', () => {
+    game.lives = 3;
+    game.flip(19);
+    expect(game.flip(18)).toBe('pin');
+    expect(game.lives).toBe(3);
+    expect(game.removed.has(18)).toBeFalse();
+    game.flip(18);
+    expect(game.lives).toBe(MAX_LIVES);
     expect(game.removed.has(18)).toBeTrue();
   });
 

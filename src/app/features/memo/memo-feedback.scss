@@ -1,7 +1,3 @@
-.mast-actions { display: flex; align-items: center; gap: 7px; }
-.sound-button { width: 44px; padding: 0; color: var(--lilac); }
-.sound-button svg { width: 20px; height: 20px; }
-.sound-button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
 .pair-reason { margin: 4px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.35; }
 
 .fx-layer {
@@ -11,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: clamp(76px, 14vh, 126px);
+  padding-top: clamp(70px, 12vh, 110px);
   pointer-events: none;
   box-shadow: inset 0 0 clamp(42px, 13vw, 176px) var(--fx-glow);
   animation: memo-edge 1s ease-out both;

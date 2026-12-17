@@ -94,12 +94,14 @@ export class MemoComponent implements OnDestroy {
     const { kind } = this.game.deck[index];
     const { lives, pairs } = this.game;
     const reveal = this.game.flip(index);
-    if (reveal) {
+    if (reveal === 'turn' || reveal === 'peek') {
       this.timer = setTimeout(() => this.game.finishReveal(), reveal === 'peek' ? this.level.scanMs : this.level.turnMs);
     }
 
     const delta = this.game.lives - lives;
-    if (kind === 'potion') {
+    if (reveal === 'pin') {
+      this.audio.play('seer');
+    } else if (kind === 'potion') {
       this.showEffect('heal', delta);
       this.audio.play('heal');
     } else if (kind === 'seer' || kind === 'satellite') {
