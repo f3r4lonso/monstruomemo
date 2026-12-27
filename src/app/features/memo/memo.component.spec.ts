@@ -1,6 +1,7 @@
 import { fakeAsync, tick } from '@angular/core/testing';
-import { buildDeck, DECK, MemoGame } from './memo-game';
+
 import { MemoComponent } from './memo.component';
+import { buildDeck, DECK, MemoGame } from './memo-game';
 
 describe('Monstruomemo feedback', () => {
   let component: MemoComponent;
@@ -15,10 +16,41 @@ describe('Monstruomemo feedback', () => {
   });
   afterEach(() => component.ngOnDestroy());
 
+  it('marks just the attacking monster and the lost heart for a single hit', fakeAsync(() => {
+    component.flip(1);
+    component.flip(2);
+    expect(component.effect).toEqual(jasmine.objectContaining({ targets: [2], art: 'hit', amount: 1 }));
+    tick(1700);
+  }));
+
+  it('shows the dog stealing the skeleton leg in either card order', fakeAsync(() => {
+    for (const order of [[10, 11], [11, 10]]) {
+      component.game = new MemoGame([...DECK], () => 0);
+      order.forEach(i => component.flip(i));
+      expect(component.effect).toEqual(jasmine.objectContaining({
+        attacker: 'bone-dog', defeated: 'skeleton'
+      }));
+      tick(1600);
+      expect(component.effect).toBeNull();
+    }
+  }));
+
+  it('moves the spark to the next matched pair even on rapid turns', fakeAsync(() => {
+    component.flip(1);
+    component.flip(0);
+    expect(component.effect).toEqual(jasmine.objectContaining({ targets: [1, 0], art: 'match' }));
+    component.flip(2);
+    component.flip(3);
+    expect(component.effect).toEqual(jasmine.objectContaining({ targets: [2, 3], art: 'match' }));
+    tick(1600);
+  }));
+
   it('shows a double hit and plays its cue only for a valid mismatch', fakeAsync(() => {
     component.flip(0);
     component.flip(2);
-    expect(component.effect).toEqual(jasmine.objectContaining({ kind: 'damage', amount: 2 }));
+    expect(component.effect).toEqual(jasmine.objectContaining({
+      kind: 'damage', amount: 2, targets: [0, 2], art: 'double-hit'
+    }));
     expect(sound.calls.allArgs()).toEqual([['flip'], ['doubleHit']]);
     component.flip(1);
     expect(sound).toHaveBeenCalledTimes(2);

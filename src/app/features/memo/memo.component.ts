@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+
 import { MemoAudio } from './memo-audio';
 import { buildDeck, Card, DAMAGE, MAX_LIVES, MemoGame, shuffle } from './memo-game';
 import { Language, LEVELS, SUPER_LEVEL } from './memo-levels';
@@ -26,6 +27,11 @@ interface ScreenEffect {
   id: number;
   kind: 'damage' | 'heal' | 'shield' | 'match' | 'spell';
   amount: number;
+  art: string;
+  targets: number[];
+  attacker?: string;
+  defeated?: string;
+  clue?: string;
 }
 
 @Component({
@@ -69,7 +75,14 @@ export class MemoComponent implements OnDestroy {
   private effectTimer?: ReturnType<typeof setTimeout>;
   private effectId = 0;
 
-  constructor() { this.setDocumentLanguage(); }
+  constructor() {
+    this.setDocumentLanguage();
+    if (typeof Image !== 'undefined') {
+      for (const art of ['hit', 'double-hit', 'heal', 'match', 'block', 'spell']) {
+        new Image().src = this.src(`fx/${art}`);
+      }
+    }
+  }
 
   get text() { return TEXT[this.language]; }
   get level() { return this.isSuper ? this.superLevel : this.levels[this.levelIndex]; }
@@ -107,29 +120,35 @@ export class MemoComponent implements OnDestroy {
 
   flip(index: number): void {
     if (!this.game.canFlip(index)) return;
+    if (this.effect?.kind === 'match') {
+      clearTimeout(this.effectTimer);
+      this.effect = null;
+    }
     const { kind } = this.game.deck[index];
-    const { lives, pairs } = this.game;
+    const { lives, pairs, open } = this.game;
     const reveal = this.game.flip(index);
     if (reveal === 'turn' || reveal === 'peek') {
       this.timer = setTimeout(() => this.game.finishReveal(), reveal === 'peek' ? this.level.scanMs : this.level.turnMs);
     }
 
     const delta = this.game.lives - lives;
+    const attackers = this.game.open.filter(i => this.game.deck[i].kind === 'monster');
     if (reveal === 'pin') {
       this.audio.play('seer');
     } else if (kind === 'potion') {
-      this.showEffect('heal', delta);
+      this.showEffect('heal', delta, [index]);
       this.audio.play('heal');
     } else if (kind === 'seer' || kind === 'satellite') {
       this.audio.play('seer');
     } else if (kind === 'shield' || this.game.blockedHit) {
-      if (this.game.blockedHit) this.showEffect('shield', 0);
+      if (this.game.blockedHit) this.showEffect('shield', 0, attackers);
       this.audio.play('shield');
     } else if (delta < 0) {
-      this.showEffect('damage', -delta);
+      this.showEffect('damage', -delta, attackers);
       this.audio.play(this.game.lost ? 'lose' : this.game.lastHitCount === 2 ? 'doubleHit' : 'hit');
     } else if (this.game.pairs > pairs) {
-      this.showEffect(kind === 'abracadabra' ? 'spell' : 'match', 0);
+      if (kind === 'abracadabra') this.showEffect('spell', 0, [index]);
+      else this.showEffect('match', 0, [...open, index]);
       if (this.game.won) this.saveCompletion();
       this.audio.play(this.game.won ? 'win' : kind === 'abracadabra' ? 'abracadabra' : 'match');
     } else {
@@ -190,9 +209,21 @@ export class MemoComponent implements OnDestroy {
     this.audio.dispose();
   }
 
-  private showEffect(kind: ScreenEffect['kind'], amount: number): void {
+  private showEffect(kind: ScreenEffect['kind'], amount: number, targets: number[]): void {
     clearTimeout(this.effectTimer);
-    this.effect = { id: ++this.effectId, kind, amount };
-    this.effectTimer = setTimeout(() => { this.effect = null; }, 1000);
+    const art = kind === 'damage' ? (targets.length === 2 ? 'double-hit' : 'hit') :
+      kind === 'shield' ? 'block' : kind;
+    const effect: ScreenEffect = { id: ++this.effectId, kind, amount, targets, art };
+    if (kind === 'match') {
+      const monster = targets.map(i => this.game.deck[i]).find(card => card.kind === 'monster');
+      const pair = this.level.pairs.find(entry => entry.monster.art === monster?.art);
+      if (pair) {
+        effect.attacker = pair.item.art;
+        effect.defeated = pair.monster.art;
+        effect.clue = pair.clue[this.language];
+      }
+    }
+    this.effect = effect;
+    this.effectTimer = setTimeout(() => { this.effect = null; }, kind === 'match' ? 1600 : 1000);
   }
 }

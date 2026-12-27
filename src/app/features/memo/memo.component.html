@@ -1,14 +1,32 @@
 @if (home) {
   <main class="menu">
     <div class="menu-inner">
-      <h1 class="menu-logo"><img [src]="src('logo')" alt="Monstruomemo" width="900" height="185"></h1>
+      <h1 class="menu-logo">
+        <img [src]="src('logo')" alt="Monstruomemo" width="900" height="185" />
+      </h1>
       <p class="menu-note">{{ text.homeIntro }}</p>
 
       <fieldset class="menu-block">
         <legend>{{ text.chooseLanguage }}</legend>
         <div class="language-options">
-          <button class="chip" type="button" lang="es" [attr.aria-pressed]="language === 'es'" (click)="chooseLanguage('es')">Español</button>
-          <button class="chip" type="button" lang="en" [attr.aria-pressed]="language === 'en'" (click)="chooseLanguage('en')">English</button>
+          <button
+            class="chip"
+            type="button"
+            lang="es"
+            [attr.aria-pressed]="language === 'es'"
+            (click)="chooseLanguage('es')"
+          >
+            Español
+          </button>
+          <button
+            class="chip"
+            type="button"
+            lang="en"
+            [attr.aria-pressed]="language === 'en'"
+            (click)="chooseLanguage('en')"
+          >
+            English
+          </button>
         </div>
       </fieldset>
 
@@ -19,116 +37,311 @@
             <ol>
               @for (mission of world.missions; track mission.index) {
                 <li>
-                  <button class="level-card" type="button" [class.done]="mission.index < completedLevels"
-                    [attr.aria-current]="levelIndex === mission.index && !isSuper ? 'step' : null"
+                  <button
+                    class="level-card"
+                    type="button"
+                    [class.done]="mission.index < completedLevels"
+                    [attr.aria-current]="
+                      levelIndex === mission.index && !isSuper ? 'step' : null
+                    "
                     [disabled]="!isUnlocked(mission.index)"
-                    [attr.aria-label]="text.level + ' ' + (mission.index + 1) + ': ' + mission.level.title[language] + (mission.index < completedLevels ? ', ' + text.done : !isUnlocked(mission.index) ? ', ' + text.locked : '')"
-                    (click)="selectLevel(mission.index); home = false">
+                    [attr.aria-label]="
+                      text.level +
+                      ' ' +
+                      (mission.index + 1) +
+                      ': ' +
+                      mission.level.title[language] +
+                      (mission.index < completedLevels
+                        ? ', ' + text.done
+                        : !isUnlocked(mission.index)
+                          ? ', ' + text.locked
+                          : '')
+                    "
+                    (click)="selectLevel(mission.index); home = false"
+                  >
                     <span class="medal" aria-hidden="true">
-                      <img [src]="src(isUnlocked(mission.index) ? 'ui/level-' + (mission.index + 1) : 'ui/locked')" alt="">
-                      @if (mission.index < completedLevels) { <img class="medal-done" [src]="src('ui/done')" alt=""> }
+                      <img
+                        [src]="
+                          src(
+                            isUnlocked(mission.index)
+                              ? 'ui/level-' + (mission.index + 1)
+                              : 'ui/locked'
+                          )
+                        "
+                        alt=""
+                      />
+                      @if (mission.index < completedLevels) {
+                        <img class="medal-done" [src]="src('ui/done')" alt="" />
+                      }
                     </span>
-                    <span class="level-title">{{ mission.level.title[language] }}</span>
+                    <span class="level-title">{{
+                      mission.level.title[language]
+                    }}</span>
                   </button>
                 </li>
               }
             </ol>
           </div>
         }
-        <button class="level-card super" type="button" [disabled]="!superUnlocked"
-          [attr.aria-label]="superLevel.title[language] + ', ' + (superUnlocked ? text.superReady : text.superLocked)"
-          (click)="selectSuper(); home = false">
-          <span class="medal" aria-hidden="true"><img [src]="src(superUnlocked ? 'ui/level-super' : 'ui/locked')" alt=""></span>
-          <span class="level-title">{{ superLevel.title[language] }}<small>{{ superUnlocked ? text.superReady : text.superLocked }}</small></span>
+        <button
+          class="level-card super"
+          type="button"
+          [disabled]="!superUnlocked"
+          [attr.aria-label]="
+            superLevel.title[language] +
+            ', ' +
+            (superUnlocked ? text.superReady : text.superLocked)
+          "
+          (click)="selectSuper(); home = false"
+        >
+          <span class="medal" aria-hidden="true"
+            ><img
+              [src]="src(superUnlocked ? 'ui/level-super' : 'ui/locked')"
+              alt=""
+          /></span>
+          <span class="level-title"
+            >{{ superLevel.title[language]
+            }}<small>{{
+              superUnlocked ? text.superReady : text.superLocked
+            }}</small></span
+          >
         </button>
       </nav>
 
       <div class="menu-actions">
-        <button class="chip" type="button" (click)="guide.showModal()"><img class="ui-icon" [src]="src('ui/help')" alt=""> {{ text.help }}</button>
-        <button class="big-play" type="button" (click)="home = false">{{ completedLevels || game.lastCard ? text.continue : text.play }} <span aria-hidden="true">▶</span></button>
+        <button class="chip" type="button" (click)="guide.showModal()">
+          <img class="ui-icon" [src]="src('ui/help')" alt="" /> {{ text.help }}
+        </button>
+        <button class="big-play" type="button" (click)="home = false">
+          {{ completedLevels || game.lastCard ? text.continue : text.play }}
+          <span aria-hidden="true">▶</span>
+        </button>
       </div>
     </div>
   </main>
 } @else {
-  <main class="game" [class.impact]="effect?.kind === 'damage'" [class.double-impact]="effect?.kind === 'damage' && game.lastHitCount === 2">
+  <main
+    class="game"
+    [class.impact]="effect?.kind === 'damage'"
+    [class.double-impact]="effect?.kind === 'damage' && game.lastHitCount === 2"
+  >
     <header class="hud">
-      <button class="round" type="button" [attr.aria-label]="text.menu" (click)="home = true"><img class="ui-icon" [src]="src('ui/menu')" alt=""></button>
-      <div class="hud-lives" role="img" [attr.aria-label]="text.lives + ' ' + game.lives + ' ' + text.of + ' ' + hearts.length">
+      <button
+        class="round"
+        type="button"
+        [attr.aria-label]="text.menu"
+        (click)="home = true"
+      >
+        <img class="ui-icon" [src]="src('ui/menu')" alt="" />
+      </button>
+      <div
+        class="hud-lives"
+        role="img"
+        [attr.aria-label]="
+          text.lives + ' ' + game.lives + ' ' + text.of + ' ' + hearts.length
+        "
+      >
         <div class="hearts" aria-hidden="true">
           @for (heart of hearts; track heart) {
-            <img [class.used]="heart >= game.lives" [src]="src(heart >= game.lives ? 'ui/heart-empty' : 'ui/heart')" alt="">
+            <img
+              [class.used]="heart >= game.lives"
+              [class.lost-heart]="
+                effect?.kind === 'damage' &&
+                heart >= game.lives &&
+                heart < game.lives + (effect?.amount ?? 0)
+              "
+              [class.new-heart]="
+                effect?.kind === 'heal' &&
+                heart >= game.lives - (effect?.amount ?? 0) &&
+                heart < game.lives
+              "
+              [src]="src(heart >= game.lives ? 'ui/heart-empty' : 'ui/heart')"
+              alt=""
+            />
           }
         </div>
         <strong aria-hidden="true">{{ game.lives }}</strong>
       </div>
       @if (game.shieldReady) {
-        <span class="shield-badge" role="img" [attr.aria-label]="text.shieldReady"><img class="ui-icon" [src]="src('ui/shield')" alt=""></span>
+        <span
+          class="shield-badge"
+          role="img"
+          [attr.aria-label]="text.shieldReady"
+          ><img class="ui-icon" [src]="src('ui/shield')" alt=""
+        /></span>
       }
-      <div class="hud-pairs" role="img" [attr.aria-label]="text.found + ' ' + game.pairs + ' ' + text.of + ' ' + game.targetPairs">
-        <span aria-hidden="true"><img class="ui-icon" [src]="src('ui/pairs')" alt=""> {{ game.pairs }}/{{ game.targetPairs }}</span>
+      <div
+        class="hud-pairs"
+        role="img"
+        [attr.aria-label]="
+          text.found + ' ' + game.pairs + ' ' + text.of + ' ' + game.targetPairs
+        "
+      >
+        <span aria-hidden="true"
+          ><img class="ui-icon" [src]="src('ui/pairs')" alt="" />
+          {{ game.pairs }}/{{ game.targetPairs }}</span
+        >
       </div>
-      <button class="round" type="button" [attr.aria-label]="text.sound" [attr.aria-pressed]="!audio.muted"
-        (click)="audio.setMuted(!audio.muted)">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9h4l5-4v14l-5-4H3z"/>
-          @if (audio.muted) { <path d="m16 9 5 6m0-6-5 6"/> }
-          @else { <path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/> }
-        </svg>
+      <button
+        class="round"
+        type="button"
+        [attr.aria-label]="text.sound"
+        [attr.aria-pressed]="!audio.muted"
+        (click)="audio.setMuted(!audio.muted)"
+      >
+        <img
+          class="ui-icon"
+          [src]="src(audio.muted ? 'ui/mute' : 'ui/sound')"
+          alt=""
+        />
       </button>
-      <button class="round" type="button" [attr.aria-label]="text.restart" (click)="reset()"><img class="ui-icon" [src]="src('ui/restart')" alt=""></button>
+      <button
+        class="round"
+        type="button"
+        [attr.aria-label]="text.restart"
+        (click)="reset()"
+      >
+        <img class="ui-icon" [src]="src('ui/restart')" alt="" />
+      </button>
     </header>
 
-    <section class="board" [class.super-board]="isSuper" [class.seer-picking]="game.choosingSeerCard" [attr.aria-label]="level.title[language]">
-      @for (card of game.deck; track i; let i = $index) {
-        <button type="button" class="tile" [class.revealed]="game.isVisible(i)"
-          [class.cleared]="game.removed.has(i)" [class.peek]="game.peeked.includes(i) || (game.pinned.has(i) && !game.removed.has(i))"
-          [class.spent]="game.banished.has(i) && !game.pinned.has(i)"
-          [class.pinned]="game.pinned.has(i) && !game.removed.has(i)"
-          [attr.data-kind]="game.isVisible(i) ? card.kind : null"
-          [attr.aria-label]="text.card + ' ' + (i + 1) + (game.isVisible(i)
-            ? ': ' + card.name + (game.removed.has(i) ? ', ' + (card.pair ? text.solved : text.used) : game.pinned.has(i) ? ', ' + text.visible : '')
-            : ', ' + text.faceDown)"
-          [attr.aria-disabled]="!game.canFlip(i)" (click)="flip(i)">
-          @if (game.isVisible(i)) {
-            <img class="card-art" [src]="src('cards/' + card.art)" alt="" draggable="false">
-            <span class="card-name">{{ card.name }}</span>
-            @if (game.removed.has(i) || game.pinned.has(i)) {
-              <span class="tile-check" aria-hidden="true">{{ game.removed.has(i) ? '✓' : '✦' }}</span>
+    <div class="arena">
+      <section
+        class="board"
+        [class.super-board]="isSuper"
+        [class.seer-picking]="game.choosingSeerCard"
+        [attr.aria-label]="level.title[language]"
+      >
+        @for (card of game.deck; track i; let i = $index) {
+          <button
+            type="button"
+            class="tile"
+            [class.revealed]="game.isVisible(i)"
+            [class.cleared]="game.removed.has(i)"
+            [class.peek]="
+              game.peeked.includes(i) ||
+              (game.pinned.has(i) && !game.removed.has(i))
+            "
+            [class.spent]="game.banished.has(i) && !game.pinned.has(i)"
+            [class.pinned]="game.pinned.has(i) && !game.removed.has(i)"
+            [attr.data-kind]="game.isVisible(i) ? card.kind : null"
+            [attr.aria-label]="
+              text.card +
+              ' ' +
+              (i + 1) +
+              (game.isVisible(i)
+                ? ': ' +
+                  card.name +
+                  (game.removed.has(i)
+                    ? ', ' + (card.pair ? text.solved : text.used)
+                    : game.pinned.has(i)
+                      ? ', ' + text.visible
+                      : '')
+                : ', ' + text.faceDown)
+            "
+            [attr.aria-disabled]="!game.canFlip(i)"
+            (click)="flip(i)"
+          >
+            @if (game.isVisible(i)) {
+              <img
+                class="card-art"
+                [src]="src('cards/' + card.art)"
+                alt=""
+                draggable="false"
+              />
+              <span class="card-name">{{ card.name }}</span>
+              @if (game.removed.has(i) || game.pinned.has(i)) {
+                <img
+                  class="tile-check"
+                  [src]="src(game.removed.has(i) ? 'ui/check' : 'ui/lock')"
+                  alt=""
+                />
+              }
+              @if (effect; as burst) {
+                @if (burst.targets.includes(i) && burst.kind !== "match") {
+                  <img
+                    class="tile-fx"
+                    [attr.data-fx]="burst.art"
+                    [class.second]="burst.targets[1] === i"
+                    [src]="src('fx/' + burst.art)"
+                    alt=""
+                  />
+                }
+              }
+            } @else {
+              <img
+                class="card-back"
+                [src]="src('cards/' + backArt)"
+                alt=""
+                draggable="false"
+              />
             }
-          } @else {
-            <img class="card-back" [src]="src('cards/' + backArt)" alt="" draggable="false">
-          }
-        </button>
-      }
-    </section>
+          </button>
+        }
+      </section>
+    </div>
 
-    <p class="caption" role="status" aria-atomic="true" [class.hit]="game.tone === 'hit'" [class.good]="game.tone === 'good'">
-      @if (game.choosingSeerCard) {
+    <p
+      class="caption"
+      role="status"
+      aria-atomic="true"
+      [class.hit]="game.tone === 'hit'"
+      [class.good]="game.tone === 'good'"
+    >
+      @if (effect?.clue) {
+        <span>{{ effect?.clue }}</span>
+      } @else if (game.choosingSeerCard) {
         <span>{{ game.message }}</span>
       } @else {
         @if (game.lastCard; as speaker) {
-          <img class="thumb" [src]="src('cards/' + speaker.art)" alt="">
-          <span><strong>{{ speaker.name }}:</strong> “{{ speaker.line }}”</span>
+          <img class="thumb" [src]="src('cards/' + speaker.art)" alt="" />
+          <span
+            ><strong>{{ speaker.name }}:</strong> “{{ speaker.line }}”</span
+          >
         } @else {
           <span aria-hidden="true">✦</span> <span>{{ text.start }}</span>
         }
       }
     </p>
 
-    @if (game.won || game.lost) {
-      <div class="result" role="alertdialog" aria-labelledby="result-title" aria-describedby="result-msg">
+    @if ((game.won || game.lost) && !effect) {
+      <div
+        class="result"
+        role="alertdialog"
+        aria-labelledby="result-title"
+        aria-describedby="result-msg"
+      >
         <div class="result-card" [class.lost]="game.lost">
-          <img class="result-art" [src]="src(game.won ? 'cards/win' : 'cards/lose')" alt="">
-          <h2 id="result-title">{{ game.won ? (isSuper ? text.superWin : lastLevel ? text.complete : text.win) : text.lost }}</h2>
+          <img
+            class="result-art"
+            [src]="src(game.won ? 'cards/win' : 'cards/lose')"
+            alt=""
+          />
+          <h2 id="result-title">
+            {{
+              game.won
+                ? isSuper
+                  ? text.superWin
+                  : lastLevel
+                    ? text.complete
+                    : text.win
+                : text.lost
+            }}
+          </h2>
           <p id="result-msg">{{ game.message }}</p>
           <div class="result-actions">
             @if (game.won && !lastLevel && !isSuper) {
-              <button class="big-play" type="button" (click)="advance()">{{ levelIndex === 2 ? text.travel : text.next }}</button>
+              <button class="big-play" type="button" (click)="advance()">
+                {{ levelIndex === 2 ? text.travel : text.next }}
+              </button>
             } @else {
-              <button class="big-play" type="button" (click)="reset()">{{ game.lost ? text.retry : text.replay }}</button>
+              <button class="big-play" type="button" (click)="reset()">
+                {{ game.lost ? text.retry : text.replay }}
+              </button>
             }
-            <button class="chip" type="button" (click)="home = true">{{ text.menu }}</button>
+            <button class="chip" type="button" (click)="home = true">
+              {{ text.menu }}
+            </button>
           </div>
         </div>
       </div>
@@ -139,17 +352,28 @@
 <dialog #guide aria-labelledby="guide-title">
   <div class="guide-heading">
     <h2 id="guide-title">{{ text.help }}</h2>
-    <form method="dialog"><button class="round" autofocus type="submit" [attr.aria-label]="text.closeGuide"><img class="ui-icon" [src]="src('ui/close')" alt=""></button></form>
+    <form method="dialog">
+      <button
+        class="round"
+        autofocus
+        type="submit"
+        [attr.aria-label]="text.closeGuide"
+      >
+        <img class="ui-icon" [src]="src('ui/close')" alt="" />
+      </button>
+    </form>
   </div>
   <ul class="rules">
-    @if (level.world === 'space') {
+    @if (level.world === "space") {
       <li>{{ text.ruleSpace }}</li>
     } @else {
       <li>{{ text.ruleMatch }}</li>
       <li>{{ text.ruleSeer }}</li>
     }
     @for (power of game.powerCards; track power.id) {
-      <li><strong>{{ power.name }}:</strong> {{ powerHelp(power.kind) }}</li>
+      <li>
+        <strong>{{ power.name }}:</strong> {{ powerHelp(power.kind) }}
+      </li>
     }
     <li>{{ text.ruleBonus }}</li>
     <li>{{ text.ruleHit(game.damage[0], game.damage[1]) }}</li>
@@ -159,8 +383,18 @@
   <ul class="pair-list">
     @for (pair of level.pairs; track pair.monster.name.es) {
       <li>
-        <span class="pair-art" aria-hidden="true"><img [src]="src('cards/' + pair.monster.art)" alt="" loading="lazy"><img [src]="src('cards/' + pair.item.art)" alt="" loading="lazy"></span>
-        {{ pair.monster.name[language] }} <span class="pair-arrow" aria-hidden="true">→</span> {{ pair.item.name[language] }}
+        <span class="pair-art" aria-hidden="true"
+          ><img
+            [src]="src('cards/' + pair.monster.art)"
+            alt=""
+            loading="lazy" /><img
+            [src]="src('cards/' + pair.item.art)"
+            alt=""
+            loading="lazy"
+        /></span>
+        {{ pair.monster.name[language] }}
+        <span class="pair-arrow" aria-hidden="true">→</span>
+        {{ pair.item.name[language] }}
         <p class="pair-reason">{{ pair.clue[language] }}</p>
       </li>
     }
@@ -168,17 +402,31 @@
 </dialog>
 
 @for (burst of effect && !home ? [effect] : []; track burst.id) {
-  <div class="fx-layer" [class.damage]="burst.kind === 'damage'" [class.heal]="burst.kind === 'heal'" [class.shield]="burst.kind === 'shield'"
-    [class.match]="burst.kind === 'match'" [class.spell]="burst.kind === 'spell'" aria-hidden="true">
-    <img class="fx-art" alt="" [src]="src('fx/' + (burst.kind === 'damage' ? (game.lastHitCount === 2 ? 'double-hit' : 'hit') : burst.kind === 'shield' ? 'block' : burst.kind))">
-    @if (burst.kind !== 'match' && burst.kind !== 'spell') {
+  <div
+    class="fx-layer"
+    [class.damage]="burst.kind === 'damage'"
+    [class.heal]="burst.kind === 'heal'"
+    [class.shield]="burst.kind === 'shield'"
+    [class.match]="burst.kind === 'match'"
+    [class.spell]="burst.kind === 'spell'"
+    aria-hidden="true"
+  >
+    @if (burst.kind === "match" && burst.attacker && burst.defeated) {
+      <div class="duel">
+        <img class="counter" [src]="src('cards/' + burst.attacker)" alt="" />
+        <img class="foe" [src]="src('cards/' + burst.defeated)" alt="" />
+        <img class="strike" [src]="src('fx/match')" alt="" />
+        <img class="victory-check" [src]="src('ui/check')" alt="" />
+      </div>
+    } @else if (burst.kind !== "spell") {
       <div class="fx-badge">
-        @if (burst.kind === 'shield') {
+        @if (burst.kind === "shield") {
           {{ text.blocked }}
         } @else if (burst.amount === 0) {
           {{ text.full }}
         } @else {
-          {{ burst.kind === 'damage' ? '−' : '+' }}{{ burst.amount }} {{ burst.amount === 1 ? text.life : text.livesLower }}
+          {{ burst.kind === "damage" ? "−" : "+" }}{{ burst.amount }}
+          {{ burst.amount === 1 ? text.life : text.livesLower }}
         }
       </div>
     }

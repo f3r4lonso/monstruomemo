@@ -111,6 +111,8 @@ def main():
             card = img.crop(box).resize((320, 320), Image.LANCZOS)
             save(card, OUT / "cards" / f"{name}.webp")
 
+    dog = Image.open(SRC / "bone-dog-final.png").resize((320, 320), Image.LANCZOS)
+    save(dog, OUT / "cards" / "bone-dog.webp")
     grid_cut(SRC / "iconos.png", 4, 3, ICONS, 128, OUT / "ui")
     grid_cut(SRC / "medallones.png", 3, 3, MEDALS, 192, OUT / "ui")
     grid_cut(SRC / "efectos.png", 3, 2, EFFECTS, 320, OUT / "fx")
