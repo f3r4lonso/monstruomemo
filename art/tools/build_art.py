@@ -15,17 +15,18 @@ OUT = ROOT / "src" / "assets" / "art"
 
 # Orden de lectura de cada hoja: fila de arriba y fila de abajo.
 CARDS = {
-    "hoja-1-final": "vampire ghost werewolf enchanted-stake glowing-cross silver-bullet",
-    "hoja-2": "mummy witch skeleton magic-scissors hourglass bouncy-bone",
-    "hoja-3": "dragon goblin slime mirror-shield bell enchanted-salt",
-    "hoja-4": "fire-pyroid water-jellyfish ice-yeti water-laser ice-laser heat-laser",
-    "hoja-5": "lightning-spark rock-golem wind-whirl earth-laser wind-laser gravity-laser",
-    "hoja-6-final": "shadow-specter light-star gravity-titan light-laser shadow-laser antigravity-laser",
-    "hoja-7": "pharaoh-mummy guardian-dragon asteroid-golem "
-    "magic-scissors-pharaoh mirror-shield-guardian wind-laser-asteroid",
-    "hoja-8-final": "nebula-titan antigravity-laser-nebula potion seer energy-shield satellite",
+    "hoja-2": "mummy - skeleton magic-scissors - -",
+    "hoja-3": "- goblin slime - bell enchanted-salt",
+    "hoja-8-final": "- - potion seer energy-shield satellite",
     "hoja-9": "abracadabra back-earth back-space back-super win lose",
     "hoja-minotauro-medusa-kraken.jpeg": "minotaur medusa kraken labyrinth petrifying-mirror enchanted-anchor",
+}
+
+NEW_SHEETS = {
+    "hoja-ciclope-sol-plancha-bozal": "vampire sheet-ghost werewolf cyclops sunlight clothes-iron pet-muzzle onion",
+    "espacio-objetos-1": "fire-pyroid water-jellyfish ice-yeti extinguisher freezer hair-dryer",
+    "espacio-objetos-2": "lightning-spark rock-golem wind-whirl shadow-specter battery space-pickaxe space-vacuum flashlight",
+    "espacio-objetos-3": "light-star gravity-titan asteroid-golem nebula-titan moon helium-balloons rocket black-hole",
 }
 
 ICONS = (
@@ -104,10 +105,29 @@ def save(img, path, quality=82):
     img.save(path, "WEBP", quality=quality, method=4)
 
 
+def build_new_cards():
+    for sheet, names in NEW_SHEETS.items():
+        img = Image.open(SHEETS / f"{sheet}.jpeg").convert("RGB")
+        cards = names.split()
+        cols = len(cards) // 2
+        w, h = img.width // cols, img.height // 2
+        for i, name in enumerate(cards):
+            x, y = (i % cols) * w, (i // cols) * h
+            cell = img.crop((x, y, x + w, y + h))
+            ink = np.asarray(cell).min(axis=2) < 205
+            rows = np.flatnonzero(ink.mean(axis=1) > .55)
+            columns = np.flatnonzero(ink.mean(axis=0) > .55)
+            card = cell.crop((columns[0] + 1, rows[0] + 1, columns[-1], rows[-1]))
+            save(card.resize((320, 320), Image.LANCZOS), OUT / "cards" / f"{name}.webp", quality=88)
+
+
 def main():
+    build_new_cards()
     for sheet, names in CARDS.items():
         img = Image.open(SHEETS / (sheet if Path(sheet).suffix else f"{sheet}.png")).convert("RGB")
         for name, box in zip(names.split(), card_boxes(img), strict=True):
+            if name == "-":
+                continue
             card = img.crop(box).resize((320, 320), Image.LANCZOS)
             save(card, OUT / "cards" / f"{name}.webp")
 

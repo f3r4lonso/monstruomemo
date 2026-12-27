@@ -161,6 +161,27 @@ describe('Monstruomemo', () => {
     }
   });
 
+  it('pairs each redesigned monster with its own counter in both campaigns and Super', () => {
+    const earth = ['vampire:sunlight', 'sheet-ghost:clothes-iron', 'werewolf:pet-muzzle', 'cyclops:onion'];
+    const space = [
+      'fire-pyroid:extinguisher', 'water-jellyfish:freezer', 'ice-yeti:hair-dryer', 'lightning-spark:battery',
+      'rock-golem:space-pickaxe', 'wind-whirl:space-vacuum', 'shadow-specter:flashlight', 'light-star:moon',
+      'gravity-titan:helium-balloons'
+    ];
+    for (const level of [...LEVELS, SUPER_LEVEL]) {
+      const actual = level.pairs.map(({ monster, item }) => `${monster.art}:${item.art}`);
+      if (level.world !== 'space') expect(actual).toEqual(jasmine.arrayContaining(earth));
+      if (level.world === 'earth') continue;
+      const expected = [...space];
+      if (level === LEVELS[4]) expected[4] = 'asteroid-golem:rocket';
+      if (level === LEVELS[5]) expected[8] = 'nebula-titan:black-hole';
+      expect(actual).toEqual(jasmine.arrayContaining(expected));
+      for (const lang of ['es', 'en'] as const) {
+        expect(buildDeck(level, lang).some(card => /l[aá]ser/i.test(card.name))).toBeFalse();
+      }
+    }
+  });
+
   it('deals 20 cards in every level and 40 cards in Super', () => {
     for (const level of LEVELS) {
       const deck = buildDeck(level);
