@@ -24,7 +24,7 @@ function restoreLanguage(): Language {
 
 interface ScreenEffect {
   id: number;
-  kind: 'damage' | 'heal' | 'shield';
+  kind: 'damage' | 'heal' | 'shield' | 'match' | 'spell';
   amount: number;
 }
 
@@ -32,8 +32,19 @@ interface ScreenEffect {
   standalone: true,
   selector: 'app-memo',
   templateUrl: './memo.component.html',
-  styleUrls: ['./memo.component.scss', './memo-feedback.scss', './memo-campaign.scss'],
-  host: { '[class.space-world]': "level.world === 'space'" }
+  styleUrls: ['./memo.component.scss', './memo-feedback.scss', './memo-campaign.scss', './memo-art.scss'],
+  host: {
+    '[class.space-world]': 'level.world === "space"',
+    // Las rutas van aquí y no en el SCSS para que respeten el <base href> al publicar.
+    '[style.--scene]': 'sceneUrl',
+    '[style.--cover]': 'url("scenes/portada")',
+    '[style.--cover-tall]': 'url("scenes/portada-vertical")',
+    '[style.--map-earth]': 'url("scenes/mapa-tierra")',
+    '[style.--map-space]': 'url("scenes/mapa-espacio")',
+    '[style.--frame-gold]': 'url("ui/frame-gold")',
+    '[style.--frame-violet]': 'url("ui/frame-violet")',
+    '[style.--panel]': 'url(level.world === "space" ? "ui/panel-navy" : "ui/panel-violet")'
+  }
 })
 export class MemoComponent implements OnDestroy {
   readonly levels = LEVELS;
@@ -65,6 +76,11 @@ export class MemoComponent implements OnDestroy {
   get isSuper(): boolean { return this.levelIndex === this.levels.length; }
   get superUnlocked(): boolean { return this.completedLevels >= 3; }
   get lastLevel(): boolean { return this.levelIndex === this.levels.length - 1; }
+  get sceneUrl(): string { return this.url(`scenes/fondo-${this.isSuper ? 'super' : this.levelIndex + 1}`); }
+  get backArt(): string { return this.isSuper ? 'back-super' : `back-${this.level.world}`; }
+
+  src(path: string): string { return `assets/art/${path}.webp`; }
+  url(path: string): string { return `url("${this.src(path)}")`; }
 
   powerHelp(kind: Card['kind']): string {
     switch (kind) {
@@ -113,6 +129,7 @@ export class MemoComponent implements OnDestroy {
       this.showEffect('damage', -delta);
       this.audio.play(this.game.lost ? 'lose' : this.game.lastHitCount === 2 ? 'doubleHit' : 'hit');
     } else if (this.game.pairs > pairs) {
+      this.showEffect(kind === 'abracadabra' ? 'spell' : 'match', 0);
       if (this.game.won) this.saveCompletion();
       this.audio.play(this.game.won ? 'win' : kind === 'abracadabra' ? 'abracadabra' : 'match');
     } else {
@@ -149,7 +166,12 @@ export class MemoComponent implements OnDestroy {
   }
 
   private newGame(): MemoGame {
-    return new MemoGame(shuffle(buildDeck(this.level, this.language)), Math.random, this.language, DAMAGE[this.level.tier]);
+    const deck = shuffle(buildDeck(this.level, this.language));
+    // Precarga las cartas del nivel para que ninguna aparezca en blanco al girarla.
+    if (typeof Image !== 'undefined') {
+      deck.forEach(card => { new Image().src = this.src(`cards/${card.art}`); });
+    }
+    return new MemoGame(deck, Math.random, this.language, DAMAGE[this.level.tier]);
   }
 
   private saveCompletion(): void {

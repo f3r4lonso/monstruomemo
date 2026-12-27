@@ -141,6 +141,26 @@ describe('Monstruomemo', () => {
     expect(space.isVisible(2)).toBeFalse();
   });
 
+  it('deals the new matching faces in both languages and keeps the original mummy on Earth', () => {
+    for (const language of ['es', 'en'] as const) {
+      for (const [level, monster, item] of [
+        [LEVELS[0], 'mummy', 'magic-scissors'],
+        [LEVELS[0], 'minotaur', 'labyrinth'],
+        [LEVELS[1], 'medusa', 'petrifying-mirror'],
+        [LEVELS[2], 'medusa', 'petrifying-mirror'],
+        [LEVELS[2], 'kraken', 'enchanted-anchor'],
+        [SUPER_LEVEL, 'medusa', 'petrifying-mirror'],
+        [SUPER_LEVEL, 'kraken', 'enchanted-anchor']
+      ] as const) {
+        const deck = buildDeck(level, language);
+        const face = deck.find(card => card.art === monster);
+        const match = deck.filter(card => card.pair && card.pair === face?.pair);
+        expect(match.map(card => card.art)).toEqual([monster, item]);
+        expect(deck.some(card => /dragon|pharaoh|mirror-shield/.test(card.art))).toBeFalse();
+      }
+    }
+  });
+
   it('deals 20 cards in every level and 40 cards in Super', () => {
     for (const level of LEVELS) {
       const deck = buildDeck(level);

@@ -8,7 +8,7 @@ export interface Card {
   id: string;
   kind: CardKind;
   name: string;
-  icon: string;
+  art: string;
   line: string;
   pair?: string;
 }
@@ -25,17 +25,17 @@ const POWER_ORDER: readonly CardKind[] = ['potion', 'shield', 'seer', 'satellite
 
 export function buildDeck(level: MemoLevel, language: Language = 'es'): Card[] {
   const text = TEXT[language];
-  const powers: Record<PowerKind, { icon: string; line: string }> = {
-    potion: { icon: '⚗️', line: text.potionLine },
-    shield: { icon: '🛡️', line: text.shieldLine },
-    seer: { icon: '🔮', line: text.seerLine },
-    satellite: { icon: '🛰️', line: text.satelliteLine },
-    abracadabra: { icon: '🪄', line: text.spellLine }
+  const powers: Record<PowerKind, { art: string; line: string }> = {
+    potion: { art: 'potion', line: text.potionLine },
+    shield: { art: 'energy-shield', line: text.shieldLine },
+    seer: { art: 'seer', line: text.seerLine },
+    satellite: { art: 'satellite', line: text.satelliteLine },
+    abracadabra: { art: 'abracadabra', line: text.spellLine }
   };
   return [
     ...level.pairs.flatMap(({ monster, item }, index): Card[] => [
-      { id: `m${index}`, kind: 'monster', name: monster.name[language], icon: monster.icon, line: monster.line[language], pair: `p${index}` },
-      { id: `i${index}`, kind: 'item', name: item.name[language], icon: item.icon, line: item.line[language], pair: `p${index}` }
+      { id: `m${index}`, kind: 'monster', name: monster.name[language], art: monster.art, line: monster.line[language], pair: `p${index}` },
+      { id: `i${index}`, kind: 'item', name: item.name[language], art: item.art, line: item.line[language], pair: `p${index}` }
     ]),
     ...POWERS[level.world].map(kind => ({ id: kind, kind, name: text[kind], ...powers[kind] }))
   ];

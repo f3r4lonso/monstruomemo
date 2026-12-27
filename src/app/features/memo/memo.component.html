@@ -1,26 +1,7 @@
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="memo-ghost" viewBox="0 0 48 48">
-    <path fill="currentColor" d="M24 5C14.6 5 8 12.2 8 22v15c0 3.3 2.4 4.9 5 3l5-3.6 4 3.7a3 3 0 0 0 4 0l4-3.7 5 3.6c2.6 1.9 5 .3 5-3V22C40 12.2 33.4 5 24 5Z"/>
-    <ellipse cx="18.2" cy="22" rx="2.1" ry="3.1" fill="var(--face, #281943)"/>
-    <ellipse cx="29.8" cy="22" rx="2.1" ry="3.1" fill="var(--face, #281943)"/>
-    <path d="M22 27.5q2 2.5 4 0" fill="none" stroke="var(--face, #281943)" stroke-width="1.4" stroke-linecap="round"/>
-  </symbol>
-  <symbol id="memo-spark" viewBox="0 0 24 24">
-    <path fill="currentColor" d="M12 0q1.8 10.2 12 12-10.2 1.8-12 12Q10.2 13.8 0 12 10.2 10.2 12 0Z"/>
-  </symbol>
-  <symbol id="memo-alien" viewBox="0 0 48 48">
-    <path fill="currentColor" d="M24 7C13 7 6 15 8 25c2 9 10 16 16 16s14-7 16-16C42 15 35 7 24 7Z"/>
-    <ellipse cx="17.5" cy="23" rx="3" ry="4.5" fill="#173348" transform="rotate(-25 17.5 23)"/>
-    <ellipse cx="30.5" cy="23" rx="3" ry="4.5" fill="#173348" transform="rotate(25 30.5 23)"/>
-    <path d="M22 31q2 2 4 0" fill="none" stroke="#173348" stroke-width="1.5" stroke-linecap="round"/>
-  </symbol>
-</svg>
-
 @if (home) {
   <main class="menu">
     <div class="menu-inner">
-      <span class="menu-mascot" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#memo-ghost"/></svg></span>
-      <h1>Monstruo<span>memo</span></h1>
+      <h1 class="menu-logo"><img [src]="src('logo')" alt="Monstruomemo" width="900" height="185"></h1>
       <p class="menu-note">{{ text.homeIntro }}</p>
 
       <fieldset class="menu-block">
@@ -34,7 +15,7 @@
       <nav class="menu-block levels" [attr.aria-label]="text.map">
         @for (world of worldMaps; track world.id) {
           <div class="world" [class.space-map]="world.id === 'space'">
-            <h2><span aria-hidden="true">{{ world.icon }}</span> {{ text[world.id] }}</h2>
+            <h2>{{ text[world.id] }}</h2>
             <ol>
               @for (mission of world.missions; track mission.index) {
                 <li>
@@ -43,7 +24,10 @@
                     [disabled]="!isUnlocked(mission.index)"
                     [attr.aria-label]="text.level + ' ' + (mission.index + 1) + ': ' + mission.level.title[language] + (mission.index < completedLevels ? ', ' + text.done : !isUnlocked(mission.index) ? ', ' + text.locked : '')"
                     (click)="selectLevel(mission.index); home = false">
-                    <span class="level-number" aria-hidden="true">{{ mission.index < completedLevels ? '✓' : !isUnlocked(mission.index) ? '🔒' : mission.index + 1 }}</span>
+                    <span class="medal" aria-hidden="true">
+                      <img [src]="src(isUnlocked(mission.index) ? 'ui/level-' + (mission.index + 1) : 'ui/locked')" alt="">
+                      @if (mission.index < completedLevels) { <img class="medal-done" [src]="src('ui/done')" alt=""> }
+                    </span>
                     <span class="level-title">{{ mission.level.title[language] }}</span>
                   </button>
                 </li>
@@ -54,13 +38,13 @@
         <button class="level-card super" type="button" [disabled]="!superUnlocked"
           [attr.aria-label]="superLevel.title[language] + ', ' + (superUnlocked ? text.superReady : text.superLocked)"
           (click)="selectSuper(); home = false">
-          <span class="level-number" aria-hidden="true">{{ superUnlocked ? '✦' : '🔒' }}</span>
+          <span class="medal" aria-hidden="true"><img [src]="src(superUnlocked ? 'ui/level-super' : 'ui/locked')" alt=""></span>
           <span class="level-title">{{ superLevel.title[language] }}<small>{{ superUnlocked ? text.superReady : text.superLocked }}</small></span>
         </button>
       </nav>
 
       <div class="menu-actions">
-        <button class="chip" type="button" (click)="guide.showModal()"><span aria-hidden="true">?</span> {{ text.help }}</button>
+        <button class="chip" type="button" (click)="guide.showModal()"><img class="ui-icon" [src]="src('ui/help')" alt=""> {{ text.help }}</button>
         <button class="big-play" type="button" (click)="home = false">{{ completedLevels || game.lastCard ? text.continue : text.play }} <span aria-hidden="true">▶</span></button>
       </div>
     </div>
@@ -68,20 +52,20 @@
 } @else {
   <main class="game" [class.impact]="effect?.kind === 'damage'" [class.double-impact]="effect?.kind === 'damage' && game.lastHitCount === 2">
     <header class="hud">
-      <button class="round" type="button" [attr.aria-label]="text.menu" (click)="home = true">☰</button>
+      <button class="round" type="button" [attr.aria-label]="text.menu" (click)="home = true"><img class="ui-icon" [src]="src('ui/menu')" alt=""></button>
       <div class="hud-lives" role="img" [attr.aria-label]="text.lives + ' ' + game.lives + ' ' + text.of + ' ' + hearts.length">
         <div class="hearts" aria-hidden="true">
           @for (heart of hearts; track heart) {
-            <span [class.used]="heart >= game.lives">♥</span>
+            <img [class.used]="heart >= game.lives" [src]="src(heart >= game.lives ? 'ui/heart-empty' : 'ui/heart')" alt="">
           }
         </div>
         <strong aria-hidden="true">{{ game.lives }}</strong>
       </div>
       @if (game.shieldReady) {
-        <span class="shield-badge" role="img" [attr.aria-label]="text.shieldReady">🛡️</span>
+        <span class="shield-badge" role="img" [attr.aria-label]="text.shieldReady"><img class="ui-icon" [src]="src('ui/shield')" alt=""></span>
       }
       <div class="hud-pairs" role="img" [attr.aria-label]="text.found + ' ' + game.pairs + ' ' + text.of + ' ' + game.targetPairs">
-        <span aria-hidden="true">✦ {{ game.pairs }}/{{ game.targetPairs }}</span>
+        <span aria-hidden="true"><img class="ui-icon" [src]="src('ui/pairs')" alt=""> {{ game.pairs }}/{{ game.targetPairs }}</span>
       </div>
       <button class="round" type="button" [attr.aria-label]="text.sound" [attr.aria-pressed]="!audio.muted"
         (click)="audio.setMuted(!audio.muted)">
@@ -92,7 +76,7 @@
           @else { <path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/> }
         </svg>
       </button>
-      <button class="round" type="button" [attr.aria-label]="text.restart" (click)="reset()">↻</button>
+      <button class="round" type="button" [attr.aria-label]="text.restart" (click)="reset()"><img class="ui-icon" [src]="src('ui/restart')" alt=""></button>
     </header>
 
     <section class="board" [class.super-board]="isSuper" [class.seer-picking]="game.choosingSeerCard" [attr.aria-label]="level.title[language]">
@@ -107,15 +91,13 @@
             : ', ' + text.faceDown)"
           [attr.aria-disabled]="!game.canFlip(i)" (click)="flip(i)">
           @if (game.isVisible(i)) {
-            <span class="card-icon" aria-hidden="true">{{ card.icon }}</span>
+            <img class="card-art" [src]="src('cards/' + card.art)" alt="" draggable="false">
             <span class="card-name">{{ card.name }}</span>
             @if (game.removed.has(i) || game.pinned.has(i)) {
               <span class="tile-check" aria-hidden="true">{{ game.removed.has(i) ? '✓' : '✦' }}</span>
             }
           } @else {
-            <span class="crest" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><use [attr.href]="level.world === 'space' ? '#memo-alien' : '#memo-ghost'"/></svg>
-            </span>
+            <img class="card-back" [src]="src('cards/' + backArt)" alt="" draggable="false">
           }
         </button>
       }
@@ -126,7 +108,7 @@
         <span>{{ game.message }}</span>
       } @else {
         @if (game.lastCard; as speaker) {
-          <span aria-hidden="true">{{ speaker.icon }}</span>
+          <img class="thumb" [src]="src('cards/' + speaker.art)" alt="">
           <span><strong>{{ speaker.name }}:</strong> “{{ speaker.line }}”</span>
         } @else {
           <span aria-hidden="true">✦</span> <span>{{ text.start }}</span>
@@ -137,7 +119,7 @@
     @if (game.won || game.lost) {
       <div class="result" role="alertdialog" aria-labelledby="result-title" aria-describedby="result-msg">
         <div class="result-card" [class.lost]="game.lost">
-          <span class="result-icon" aria-hidden="true">{{ game.won ? '🏆' : '💔' }}</span>
+          <img class="result-art" [src]="src(game.won ? 'cards/win' : 'cards/lose')" alt="">
           <h2 id="result-title">{{ game.won ? (isSuper ? text.superWin : lastLevel ? text.complete : text.win) : text.lost }}</h2>
           <p id="result-msg">{{ game.message }}</p>
           <div class="result-actions">
@@ -157,7 +139,7 @@
 <dialog #guide aria-labelledby="guide-title">
   <div class="guide-heading">
     <h2 id="guide-title">{{ text.help }}</h2>
-    <form method="dialog"><button class="round" autofocus type="submit" [attr.aria-label]="text.closeGuide">✕</button></form>
+    <form method="dialog"><button class="round" autofocus type="submit" [attr.aria-label]="text.closeGuide"><img class="ui-icon" [src]="src('ui/close')" alt=""></button></form>
   </div>
   <ul class="rules">
     @if (level.world === 'space') {
@@ -177,7 +159,8 @@
   <ul class="pair-list">
     @for (pair of level.pairs; track pair.monster.name.es) {
       <li>
-        <span aria-hidden="true">{{ pair.monster.icon }}</span> {{ pair.monster.name[language] }} <span class="pair-arrow" aria-hidden="true">→</span> {{ pair.item.name[language] }}
+        <span class="pair-art" aria-hidden="true"><img [src]="src('cards/' + pair.monster.art)" alt="" loading="lazy"><img [src]="src('cards/' + pair.item.art)" alt="" loading="lazy"></span>
+        {{ pair.monster.name[language] }} <span class="pair-arrow" aria-hidden="true">→</span> {{ pair.item.name[language] }}
         <p class="pair-reason">{{ pair.clue[language] }}</p>
       </li>
     }
@@ -185,16 +168,19 @@
 </dialog>
 
 @for (burst of effect && !home ? [effect] : []; track burst.id) {
-  <div class="fx-layer" [class.damage]="burst.kind === 'damage'" [class.heal]="burst.kind === 'heal'" [class.shield]="burst.kind === 'shield'" aria-hidden="true">
-    <div class="fx-badge">
-      <span>{{ burst.kind === 'damage' ? '✷' : burst.kind === 'shield' ? '🛡️' : '♥' }}</span>
-      @if (burst.kind === 'shield') {
-        {{ text.blocked }}
-      } @else if (burst.amount === 0) {
-        {{ text.full }}
-      } @else {
-        {{ burst.kind === 'damage' ? '−' : '+' }}{{ burst.amount }} {{ burst.amount === 1 ? text.life : text.livesLower }}
-      }
-    </div>
+  <div class="fx-layer" [class.damage]="burst.kind === 'damage'" [class.heal]="burst.kind === 'heal'" [class.shield]="burst.kind === 'shield'"
+    [class.match]="burst.kind === 'match'" [class.spell]="burst.kind === 'spell'" aria-hidden="true">
+    <img class="fx-art" alt="" [src]="src('fx/' + (burst.kind === 'damage' ? (game.lastHitCount === 2 ? 'double-hit' : 'hit') : burst.kind === 'shield' ? 'block' : burst.kind))">
+    @if (burst.kind !== 'match' && burst.kind !== 'spell') {
+      <div class="fx-badge">
+        @if (burst.kind === 'shield') {
+          {{ text.blocked }}
+        } @else if (burst.amount === 0) {
+          {{ text.full }}
+        } @else {
+          {{ burst.kind === 'damage' ? '−' : '+' }}{{ burst.amount }} {{ burst.amount === 1 ? text.life : text.livesLower }}
+        }
+      </div>
+    }
   </div>
 }
